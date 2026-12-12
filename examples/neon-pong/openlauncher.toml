@@ -1,0 +1,13 @@
+[game]
+id = "openlauncher-demo/neon-pong"
+name = "Neon Pong"
+version = "0.1.0"
+channel = "stable"
+description = "Playable 60fps arcade Pong demo distributed over the OpenLauncher iroh P2P swarm."
+
+[build]
+root = "."
+
+[targets.windows-x86_64]
+entrypoint = "NeonPong.bat"
+executable = true

@@ -1,0 +1,15 @@
+[package]
+name = "openlauncher-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+openlauncher-protocol.workspace = true
+serde.workspace = true
+tokio.workspace = true
+walkdir.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

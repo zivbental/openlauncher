@@ -1,0 +1,18 @@
+services:
+  index-api:
+    build:
+      context: .
+      dockerfile: services/index-api/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      OPENLAUNCHER_INDEX_BIND: "0.0.0.0:8080"
+      OPENLAUNCHER_INDEX_DB: "/data/index.db"
+      OPENLAUNCHER_WEBSEED_DIR: "/data/webseed"
+      OPENLAUNCHER_PUBLIC_BASE_URL: "http://localhost:8080"
+    volumes:
+      - index_data:/data
+    restart: unless-stopped
+
+volumes:
+  index_data:

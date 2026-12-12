@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Neon Pong — OpenLauncher Demo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #132245, #070b14);
+      color: #e2e8f0;
+      font-family: Inter, system-ui, sans-serif;
+    }
+    .hud {
+      width: 760px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .score {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #38bdf8;
+    }
+    canvas {
+      border: 2px solid #2563eb;
+      border-radius: 12px;
+      background: #060a13;
+      box-shadow: 0 0 36px rgba(56, 189, 248, 0.25);
+    }
+    .hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div><strong>NEON PONG</strong> · OpenLauncher P2P Demo</div>
+    <div class="score"><span id="p">0</span> : <span id="ai">0</span></div>
+  </div>
+  <canvas id="c" width="760" height="440"></canvas>
+  <div class="hint">Move mouse or Up/Down arrows to control left paddle · Space to pause</div>
+  <script>
+    const c = document.getElementById("c");
+    const ctx = c.getContext("2d");
+    const pEl = document.getElementById("p");
+    const aiEl = document.getElementById("ai");
+    let paused = false;
+    let playerY = 175, aiY = 175, pScore = 0, aiScore = 0;
+    const paddleH = 90, paddleW = 12;
+    let ball = { x: 380, y: 220, vx: 5, vy: 3.4, r: 8 };
+    const keys = { up: false, down: false };
+
+    c.addEventListener("mousemove", (e) => {
+      const rect = c.getBoundingClientRect();
+      playerY = Math.max(0, Math.min(c.height - paddleH, e.clientY - rect.top - paddleH / 2));
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp") keys.up = true;
+      if (e.key === "ArrowDown") keys.down = true;
+      if (e.key === " ") paused = !paused;
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowUp") keys.up = false;
+      if (e.key === "ArrowDown") keys.down = false;
+    });
+
+    function resetBall(dir) {
+      ball.x = c.width / 2;
+      ball.y = c.height / 2;
+      ball.vx = dir * 5.2;
+      ball.vy = (Math.random() * 4 - 2) || 2.5;
+    }
+
+    function step() {
+      if (!paused) {
+        if (keys.up) playerY = Math.max(0, playerY - 6);
+        if (keys.down) playerY = Math.min(c.height - paddleH, playerY + 6);
+
+        const aiCenter = aiY + paddleH / 2;
+        if (aiCenter < ball.y - 10) aiY += 4.3;
+        else if (aiCenter > ball.y + 10) aiY -= 4.3;
+        aiY = Math.max(0, Math.min(c.height - paddleH, aiY));
+
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+
+        if (ball.y - ball.r < 0 || ball.y + ball.r > c.height) ball.vy *= -1;
+
+        if (ball.x - ball.r <= 24 + paddleW && ball.y >= playerY && ball.y <= playerY + paddleH && ball.vx < 0) {
+          ball.vx = -ball.vx * 1.04;
+          ball.vy += ((ball.y - (playerY + paddleH / 2)) / paddleH) * 4;
+        }
+        if (ball.x + ball.r >= c.width - 24 - paddleW && ball.y >= aiY && ball.y <= aiY + paddleH && ball.vx > 0) {
+          ball.vx = -ball.vx * 1.04;
+          ball.vy += ((ball.y - (aiY + paddleH / 2)) / paddleH) * 4;
+        }
+
+        if (ball.x < 0) { aiScore++; aiEl.textContent = aiScore; resetBall(1); }
+        if (ball.x > c.width) { pScore++; pEl.textContent = pScore; resetBall(-1); }
+      }
+
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.setLineDash([8, 10]);
+      ctx.strokeStyle = "#1e293b";
+      ctx.beginPath(); ctx.moveTo(c.width / 2, 0); ctx.lineTo(c.width / 2, c.height); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(24, playerY, paddleW, paddleH);
+      ctx.fillStyle = "#4ade80";
+      ctx.fillRect(c.width - 24 - paddleW, aiY, paddleW, paddleH);
+
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fill();
+
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  </script>
+</body>
+</html>
