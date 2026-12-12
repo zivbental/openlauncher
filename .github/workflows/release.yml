@@ -1,0 +1,83 @@
+name: Publish Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-tauri:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            args: ""
+          - platform: macos-latest
+            args: ""
+          - platform: ubuntu-latest
+            args: ""
+
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux Tauri dependencies
+        if: matrix.platform == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libssl-dev \
+            libayatana-appindicator3-dev
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+
+      - name: Install desktop frontend dependencies
+        working-directory: apps/desktop
+        run: npm ci
+
+      - name: Typecheck frontend
+        working-directory: apps/desktop
+        run: npx tsc --noEmit
+
+      - name: Build and publish installers
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: apps/desktop
+          tagName: v__VERSION__
+          releaseName: "OpenLauncher v__VERSION__"
+          releaseBody: |
+            ## OpenLauncher v__VERSION__
+
+            Native desktop installers for Windows, macOS, and Linux.
+
+            ### Windows Installation
+            1. Download **`OpenLauncher___VERSION___x64-setup.exe`** (recommended — installs per-user into `%LOCALAPPDATA%\OpenLauncher`, adds **OpenLauncher** to your Start Menu, Desktop, and Windows Installed Apps with a standard uninstaller) or **`OpenLauncher___VERSION___x64_en-US.msi`**.
+            2. Run the setup wizard *(on Windows SmartScreen for unsigned open-source builds, click **More info → Run anyway**)*.
+            3. Launch **OpenLauncher** from the Windows Start Menu or Desktop shortcut like any installed software.
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}

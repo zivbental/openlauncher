@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { CatalogGame } from "./mockCatalog";
 
 interface GameArtworkProps {
@@ -21,12 +21,21 @@ export const GameArtwork: React.FC<GameArtworkProps> = ({
   const w = isPoster ? 300 : 800;
   const h = isPoster ? 400 : 450;
 
-  if (images) {
-    const imgSrc = isPoster
+  const imgSrc = images
+    ? isPoster
       ? images.poster
       : shotIndex > 0
       ? images.shots[shotIndex % images.shots.length]
-      : images.hero;
+      : images.hero
+    : null;
+
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [imgSrc]);
+
+  if (imgSrc && !imgFailed) {
     return (
       <div
         className={`art-svg ${className}`}
@@ -35,6 +44,7 @@ export const GameArtwork: React.FC<GameArtworkProps> = ({
         <img
           src={imgSrc}
           alt={name}
+          onError={() => setImgFailed(true)}
           style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
         />
         {isPoster && (

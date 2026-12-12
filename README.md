@@ -6,6 +6,16 @@ OpenLauncher is a decentralized indie game launcher and publishing platform buil
 
 ---
 
+## Download & Install
+
+Download the latest native desktop installer from **[GitHub Releases](https://github.com/zivbental/openlauncher/releases/latest)**:
+
+- **Windows:** `OpenLauncher_<version>_x64-setup.exe` (NSIS Setup Wizard — adds Start Menu shortcut, Desktop shortcut, and Windows Apps & Features uninstaller) or `.msi`. *(Because preview builds are unsigned, click **More info → Run anyway** if Windows SmartScreen prompts.)*
+- **macOS:** `.dmg`
+- **Linux:** `.AppImage` / `.deb`
+
+---
+
 ## Core Architectural Pillars
 
 | Pillar | Technology & Approach | Purpose |

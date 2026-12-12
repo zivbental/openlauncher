@@ -76,6 +76,11 @@ export const launcherApi = {
     return httpJson("/status");
   },
 
+  async setIndexUrl(indexUrl: string): Promise<DaemonStatus> {
+    if (isTauriRuntime()) return invoke("set_index_url", { indexUrl });
+    return httpJson("/status");
+  },
+
   async fetchCatalog(): Promise<GameSummary[]> {
     if (isTauriRuntime()) return invoke("fetch_catalog");
     return httpJson("/catalog");

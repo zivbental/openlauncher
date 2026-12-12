@@ -106,6 +106,7 @@ export default function App() {
 
   const [busyGame, setBusyGame] = useState<string | null>(null);
   const [toast, setToast] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [indexUrlDraft, setIndexUrlDraft] = useState("http://127.0.0.1:8080");
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -409,6 +410,19 @@ export default function App() {
       showToast("ok", `Copied ${label} to clipboard.`);
     } catch {
       showToast("err", "Clipboard unavailable.");
+    }
+  }
+
+  async function handleSaveIndexUrl() {
+    const trimmed = indexUrlDraft.trim();
+    if (!trimmed) return;
+    try {
+      const next = await launcherApi.setIndexUrl(trimmed);
+      setStatus(next);
+      showToast("ok", `Switched Index API to ${next.index_url}.`);
+      await refreshDaemon();
+    } catch (err) {
+      showToast("err", err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -1260,7 +1274,26 @@ export default function App() {
                   </div>
                   <div className="stat-tile">
                     <span>INDEX SERVER</span>
-                    <strong>{status?.index_url ?? "http://127.0.0.1:8080"}</strong>
+                    <div style={{ display: "flex", gap: "6px", marginTop: "2px" }}>
+                      <input
+                        type="text"
+                        value={indexUrlDraft}
+                        onChange={(e) => setIndexUrlDraft(e.target.value)}
+                        style={{
+                          flex: 1,
+                          minWidth: 0,
+                          padding: "5px 8px",
+                          borderRadius: "6px",
+                          border: "1px solid rgba(255,255,255,0.14)",
+                          background: "#0b0e14",
+                          color: "#eef2ff",
+                          fontSize: "12px",
+                        }}
+                      />
+                      <button className="btn-md secondary" onClick={() => void handleSaveIndexUrl()}>
+                        Save
+                      </button>
+                    </div>
                   </div>
                   <div className="stat-tile">
                     <span>TOTAL TRANSFERS</span>

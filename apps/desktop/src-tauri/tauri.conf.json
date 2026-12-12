@@ -25,11 +25,23 @@
     }
   },
   "bundle": {
-    "active": false,
+    "active": true,
     "targets": "all",
+    "category": "Game",
+    "shortDescription": "Open-source peer-to-peer indie game launcher",
+    "longDescription": "OpenLauncher distributes indie and AI-published games over an iroh QUIC peer-to-peer swarm with FastCDC delta updates, BLAKE3 verified streaming, and managed cross-platform runtimes.",
     "icon": [
       "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false
+      }
+    }
   }
 }

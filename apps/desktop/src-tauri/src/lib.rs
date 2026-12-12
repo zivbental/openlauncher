@@ -40,6 +40,19 @@ async fn get_daemon_status(state: State<'_, AppState>) -> Result<DaemonStatus, S
 }
 
 #[tauri::command]
+async fn set_index_url(
+    state: State<'_, AppState>,
+    index_url: String,
+) -> Result<DaemonStatus, String> {
+    let trimmed = index_url.trim();
+    if trimmed.is_empty() {
+        return Err("Index URL cannot be empty".to_string());
+    }
+    state.daemon.set_default_index_url(trimmed.to_string());
+    state.daemon.status().map_err(|e| format!("{e:#}"))
+}
+
+#[tauri::command]
 async fn fetch_catalog(state: State<'_, AppState>) -> Result<Vec<GameSummary>, String> {
     state
         .daemon
@@ -168,6 +181,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             get_daemon_status,
+            set_index_url,
             fetch_catalog,
             list_installed,
             list_downloads,
